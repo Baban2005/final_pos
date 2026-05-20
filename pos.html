@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Red Trident | POS System</title>
+    <meta name="description" content="Point of Sale system for The Red Trident restaurant.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Oswald:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="pos.css">
+</head>
+
+<body>
+
+    <!-- Top Bar -->
+    <header class="pos-topbar">
+        <div class="topbar-left">
+            <i class="fa-solid fa-fire-flame-curved topbar-logo-icon"></i>
+            <span class="topbar-logo-text">THE RED TRIDENT</span>
+            <span class="topbar-badge">POS</span>
+        </div>
+        <div class="topbar-center">
+            <span class="topbar-datetime" id="topbar-datetime"></span>
+        </div>
+        <div class="topbar-right">
+            <span class="topbar-cashier"><i class="fa-solid fa-user-tie"></i> Cashier: Baban</span>
+            <span class="pos-status-dot"></span>
+            <span class="topbar-status-text">Online</span>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="pos-main">
+
+        <!-- LEFT: Menu Panel -->
+        <section class="menu-panel" id="menu-panel">
+            <div class="menu-panel-header">
+                <h2 class="panel-title"><i class="fa-solid fa-utensils"></i> Menu</h2>
+                <!-- Search Bar -->
+                <div class="menu-search-bar">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="menu-search" placeholder="Search menu..." autocomplete="off">
+                    <button class="search-clear-btn" id="search-clear" title="Clear search"><i
+                            class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="category-tabs">
+                <button class="cat-tab active" data-cat="all">All</button>
+                <button class="cat-tab" data-cat="tacos">Tacos</button>
+                <button class="cat-tab" data-cat="mains">Mains</button>
+                <button class="cat-tab" data-cat="sides">Sides</button>
+                <button class="cat-tab" data-cat="drinks">Drinks</button>
+                <button class="cat-tab" data-cat="desserts">Desserts</button>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="menu-grid" id="menu-grid">
+                <!-- Cards injected by JS -->
+            </div>
+        </section>
+
+        <!-- RIGHT: Order Panel -->
+        <aside class="order-panel" id="order-panel">
+            <div class="order-panel-header">
+                <h2 class="panel-title"><i class="fa-solid fa-receipt"></i> Ordered Items</h2>
+                <button class="clear-order-btn" id="clear-order-btn" title="Clear all items">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+
+            <!-- Order Table -->
+            <div class="order-list-wrapper">
+                <div class="order-list-empty" id="order-empty-state">
+                    <i class="fa-solid fa-plate-wheat"></i>
+                    <p>No items yet.</p>
+                    <p class="order-empty-sub">Add items from the menu.</p>
+                </div>
+                <ul class="order-list" id="order-list">
+                    <!-- Order items go here -->
+                </ul>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal-display">₱0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (12%)</span>
+                    <span id="tax-display">₱0.00</span>
+                </div>
+                <div class="summary-row" id="discount-row" style="display: none; color: var(--accent-orange);">
+                    <span>Senior/PWD (20%)</span>
+                    <span id="discount-display">-₱0.00</span>
+                </div>
+                <div class="discount-section" style="margin-top: 10px; font-size: 0.9rem;">
+                    <label
+                        style="display: flex; align-items: center; gap: 8px; color: var(--text-muted); cursor: pointer;">
+                        <input type="checkbox" id="senior-discount-toggle">
+                        Apply Senior/PWD Discount (VAT Exempt)
+                    </label>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row total-row">
+                    <span>Total</span>
+                    <span id="total-display">₱0.00</span>
+                </div>
+
+                <!-- Payment -->
+                <div class="payment-section">
+                    <label class="payment-label">Payment Method</label>
+                    <div class="payment-methods">
+                        <button class="pay-method-btn active" id="pay-cash" data-method="cash">
+                            <i class="fa-solid fa-money-bills"></i> Cash
+                        </button>
+                        <button class="pay-method-btn" id="pay-card" data-method="card">
+                            <i class="fa-solid fa-credit-card"></i> Card
+                        </button>
+                        <button class="pay-method-btn" id="pay-gcash" data-method="gcash">
+                            <i class="fa-solid fa-mobile-screen"></i> GCash
+                        </button>
+                    </div>
+                    <div class="cash-input-wrapper" id="cash-input-wrapper">
+                        <label class="payment-label">Amount Tendered</label>
+                        <input type="number" id="cash-tendered" placeholder="Enter amount..." min="0" step="0.01">
+                        <div class="change-row" id="change-row">
+                            <span>Change</span>
+                            <span id="change-display" class="change-amount">₱0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="order-actions">
+                    <button class="btn-print-receipt" id="btn-print-receipt" disabled>
+                        <i class="fa-solid fa-print"></i> Print Receipt
+                    </button>
+                    <button class="btn-pay" id="btn-pay" disabled>
+                        <i class="fa-solid fa-check-circle"></i> Pay
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receipt-modal" aria-hidden="true">
+        <div class="receipt-modal-card" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+            <div class="receipt-header">
+                <i class="fa-solid fa-fire-flame-curved receipt-logo-icon"></i>
+                <h3 id="receipt-title">THE RED TRIDENT</h3>
+                <p class="receipt-sub">123 Cavite Blvd. Imus, Cavite</p>
+                <p class="receipt-sub">Tel: (555) 666-FIRE</p>
+            </div>
+            <div class="receipt-divider-dashed"></div>
+            <div class="receipt-meta">
+                <div class="receipt-meta-row"><span>Order #</span><span id="receipt-order-no"></span></div>
+                <div class="receipt-meta-row"><span>Date</span><span id="receipt-date"></span></div>
+                <div class="receipt-meta-row"><span>Cashier</span><span>Staff #01</span></div>
+                <div class="receipt-meta-row"><span>Payment</span><span id="receipt-payment"></span></div>
+            </div>
+            <div class="receipt-divider-dashed"></div>
+            <table class="receipt-items-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="receipt-items-body">
+                </tbody>
+            </table>
+            <div class="receipt-divider-dashed"></div>
+            <div class="receipt-totals">
+                <div class="receipt-meta-row"><span>Subtotal</span><span id="receipt-subtotal"></span></div>
+                <div class="receipt-meta-row" id="receipt-discount-row" style="display: none;"><span>Discount
+                        (20%)</span><span id="receipt-discount"></span></div>
+                <div class="receipt-meta-row"><span>Tax (12%)</span><span id="receipt-tax"></span></div>
+                <div class="receipt-meta-row receipt-total-row"><span>TOTAL</span><span id="receipt-total"></span></div>
+                <div class="receipt-meta-row" id="receipt-cash-row"><span>Cash</span><span id="receipt-cash"></span>
+                </div>
+                <div class="receipt-meta-row" id="receipt-change-row"><span>Change</span><span
+                        id="receipt-change"></span></div>
+            </div>
+            <div class="receipt-divider-dashed"></div>
+            <p class="receipt-thank-you">Thank you for dining with us!<br><em>Spicy. Tangy. Smokey.</em></p>
+            <div class="receipt-modal-actions">
+                <button class="btn-receipt-print" id="btn-receipt-actual-print"><i class="fa-solid fa-print"></i>
+                    Print</button>
+                <button class="btn-receipt-close" id="btn-receipt-close"><i class="fa-solid fa-xmark"></i>
+                    Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Success Modal -->
+    <div class="modal-overlay" id="success-modal" aria-hidden="true">
+        <div class="success-modal-card">
+            <div class="success-icon-wrap">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="success-title">Payment Successful!</h3>
+            <p class="success-sub" id="success-sub-text">Order complete.</p>
+            <button class="btn-pay success-new-order-btn" id="btn-new-order">
+                <i class="fa-solid fa-plus"></i> New Order
+            </button>
+        </div>
+    </div>
+
+    <script src="pos.js"></script>
+</body>
+
+</html>
